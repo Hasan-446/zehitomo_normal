@@ -25,12 +25,75 @@ CHAT_SCROLL_SELECTORS = (
 )
 
 CHAT_HEADER_SELECTORS = (
+    "react-apply-message-room-header",
+    "react-message-room-header",
+    "react-apply-room-header",
+    "react-apply-detail-header",
     "[class*='ChatHeader']",
     "[class*='chat-header']",
     "[class*='ConversationHeader']",
     "[class*='ApplyHeader']",
     "[class*='MessageRoomHeader']",
 )
+
+# Name in the open chat column only. The left apply-list stays in the DOM and
+# its first row must not be read as the current contractor.
+READ_CHAT_HEADER_NAME_JS = """
+() => {
+  const list = document.querySelector('[data-test-id="apply-list"]');
+  const listRight = list ? list.getBoundingClientRect().right : 0;
+  const minLeft = listRight > 50 ? listRight + 8 : window.innerWidth * 0.26;
+  const ui = /^(電話する|閉じる|メニュー|依頼詳細|最新順|おすすめ順|評価が高い順|事例が多い順)$/;
+
+  const pickName = (text) => {
+    const lines = (text || '').split('\\n').map((x) => x.trim()).filter(Boolean);
+    for (const line of lines.slice(0, 8)) {
+      if (ui.test(line) || line.length < 2 || line.length > 80) continue;
+      if (line.endsWith('さん')) return line;
+    }
+    for (const line of lines.slice(0, 8)) {
+      if (ui.test(line) || line.length < 2 || line.length > 80) continue;
+      if (/\\d{1,2}:\\d{2}/.test(line)) continue;
+      return line;
+    }
+    return '';
+  };
+
+  const inChatColumn = (el) => {
+    if (!el || list && list.contains(el)) return false;
+    const r = el.getBoundingClientRect();
+    return r.width >= 40 && r.left >= minLeft - 20 && r.top < 240 && r.height <= 180;
+  };
+
+  const tags = [
+    'react-apply-message-room-header',
+    'react-message-room-header',
+    'react-apply-room-header',
+    'react-apply-detail-header',
+  ];
+  for (const tag of tags) {
+    const el = document.querySelector(tag);
+    if (!inChatColumn(el)) continue;
+    const name = pickName(el.innerText);
+    if (name) return name;
+  }
+
+  const sels = [
+    '[class*="ChatHeader"]',
+    '[class*="chat-header"]',
+    '[class*="ConversationHeader"]',
+    '[class*="MessageRoomHeader"]',
+  ];
+  for (const sel of sels) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (!inChatColumn(el)) continue;
+      const name = pickName(el.innerText);
+      if (name) return name;
+    }
+  }
+  return '';
+}
+"""
 
 CLICK_CHAT_HEADER_JS = """
 (name) => {
@@ -193,35 +256,34 @@ def _normalize(s: str) -> str:
 
 
 def read_chat_header_name(page) -> str:
-    """Contractor name from open chat column (preferred over apply-list preview)."""
-    for sel in CHAT_HEADER_SELECTORS:
-        loc = page.locator(sel)
-        if not loc.count():
-            continue
-        try:
-            if not loc.first.is_visible():
-                continue
-            text = _normalize(loc.first.inner_text())
-            if text and len(text) >= 2:
-                return text.split("\n")[0].strip()
-        except Exception:
-            continue
+    """Contractor name from the open chat column, never the left apply-list."""
     try:
-        main = page.locator("main").first
-        if main.count():
-            lines = [
-                _normalize(line)
-                for line in (main.inner_text() or "").split("\n")
-                if _normalize(line)
-            ]
-            for line in lines[:12]:
-                if not is_plausible_contractor_google_name(line):
-                    continue
-                if line.endswith("さん") or "さん" in line[:24]:
-                    return line[:80]
+        raw = page.evaluate(READ_CHAT_HEADER_NAME_JS)
     except Exception:
-        pass
+        raw = ""
+    name = _normalize(str(raw or ""))
+    if is_plausible_contractor_google_name(name):
+        return name[:80]
     return ""
+
+
+def choose_contractor_name(header: str, list_name: str) -> str:
+    """Prefer the clicked list row when it disagrees with the chat-header read.
+
+    A header read that still says the first list item must not replace
+    エアクリーンヤマダさん / CTKサポートさん from the row that was opened.
+    """
+    header = _normalize(header)
+    list_name = _normalize(list_name)
+    header_ok = is_plausible_contractor_google_name(header)
+    list_ok = is_plausible_contractor_google_name(list_name)
+    if header_ok and list_ok and header != list_name:
+        return list_name
+    if header_ok:
+        return header
+    if list_ok:
+        return list_name
+    return (list_name or header)[:80]
 
 
 def contractor_name_hint(list_text: str) -> str:
@@ -254,14 +316,26 @@ def contractor_name_hint(list_text: str) -> str:
 
 
 def resolve_contractor_name(page, list_text: str) -> str:
-    """Chat header when possible; otherwise parsed list row (never a time badge)."""
+    """Name of the contractor whose chat is open.
+
+    The apply-list row we just clicked is kept when the chat-header read
+    still returns a different name (the first row in the left list).
+    """
     list_name = contractor_name_hint(list_text)
     header = read_chat_header_name(page)
-    if is_plausible_contractor_google_name(header):
-        return header
-    if is_plausible_contractor_google_name(list_name):
-        return list_name
-    return list_name or header or list_text[:40]
+    chosen = choose_contractor_name(header, list_name)
+    if (
+        header
+        and list_name
+        and _normalize(header) != _normalize(list_name)
+        and chosen == _normalize(list_name)
+    ):
+        _log_extract(
+            f"chat header {header!r} != opened list row {list_name!r} — using list row"
+        )
+    if chosen:
+        return chosen
+    return list_name or header or _normalize(list_text)[:40]
 
 
 def parse_contacts_from_text(text: str) -> dict[str, Any]:

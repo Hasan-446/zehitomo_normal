@@ -3,7 +3,7 @@
   "services": {
     "エアコンクリーニング": {
       "service_url": "https://www.zehitomo.com/home/cleaning/electronics-cleaning/air-conditioner-cleaner",
-      "last_profile": "hasan2_camoufox",
+      "last_profile": "tasnia2_camoufox",
       "combinations_done": {
         "combination1": {
           "combination_id": "combination1",
@@ -174,6 +174,65 @@
               "phone_number": "09065410911",
               "email": "mitorixpro@gmail.com",
               "url_to_access_to_contractor": "",
+              "other_contractor_website_url": ""
+            }
+          ],
+          "llm_cost": {
+            "cost_usd": 0.0,
+            "cost_source": "hardcoded"
+          }
+        },
+        "combination4": {
+          "combination_id": "combination4",
+          "steps": [
+            {
+              "select": "戸建タイプ"
+            },
+            {
+              "select": "可能な限り早く"
+            },
+            {
+              "select": "家庭用"
+            },
+            {
+              "select": "駐車場あり（無料）"
+            },
+            {
+              "select": "2台"
+            },
+            {
+              "select": "いない"
+            },
+            {
+              "select": "001-0013"
+            }
+          ],
+          "postal_code": "001-0013",
+          "finished_at": "2026-12-13T05:59:53.202840+00:00",
+          "profile": "tasnia2_camoufox",
+          "extracted_contractors": [
+            {
+              "contractor_name": "エアコン洗浄メンテナンスSTさん",
+              "location": "北海道札幌市-中央区南二十条西",
+              "phone_number": "",
+              "email": "",
+              "url_to_access_to_contractor": "https://www.zehitomo.com/profile/エアコン洗浄メンテナンスst-IuzScdStP/pro",
+              "other_contractor_website_url": ""
+            },
+            {
+              "contractor_name": "山田設備さん",
+              "location": "北海道札幌市-白石区東札幌 四条",
+              "phone_number": "",
+              "email": "",
+              "url_to_access_to_contractor": "https://www.zehitomo.com/profile/山田-貴仁-G2qCVl2XK/pro",
+              "other_contractor_website_url": ""
+            },
+            {
+              "contractor_name": "ポプラスさん",
+              "location": "",
+              "phone_number": "",
+              "email": "",
+              "url_to_access_to_contractor": "https://www.zehitomo.com/profile/横山-祐樹-ZLi7rMGnu/pro",
               "other_contractor_website_url": ""
             }
           ],

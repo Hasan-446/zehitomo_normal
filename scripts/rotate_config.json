@@ -2,7 +2,7 @@
   "mode": "round_robin",
   "engine": "hardcoded",
   "profiles": [
-    "tasnia1_camoufox","hasan2_camoufox"
+    "tasnia2_camoufox","alamin2_camoufox"
   ],
   "service": "エアコンクリーニング",
   "options": "combination_creation/Output/エアコンクリーニング_air-conditioner-cleaner.json",
