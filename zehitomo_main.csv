@@ -1,5 +1,5 @@
-日時,企業名,住所,電話番号,アドレス,ゼヒトモ URL,オフィシャルサイト URL（関連）,業種,備考,反映済（ＳＫ側）,反映（ＳＫ側）,,タイムスタンプ,プロファイル
-date,company_or_contractor_name,address,phone_number,mail_address,url_to_access_to_contractor,other_contractor_website_url,type_of_industry,memo,,,combination,timestamp,profile
+日時,企業名,住所,電話番号,アドレス,ゼヒトモ URL,オフィシャルサイト URL（関連）,業種,備考,反映済（ＳＫ側）,反映（ＳＫ側）,,タイムスタンプ,プロファイル,郵便番号
+date,company_or_contractor_name,address,phone_number,mail_address,url_to_access_to_contractor,other_contractor_website_url,type_of_industry,memo,,,combination,timestamp,profile,postal_code
 ,必須：「さん」はカット,必須,必須,必須,任意,任意,,,,,,,
 テスト,FROSE,東京都杉並区今川,090-4382-1552,frose.takeuchi@gmail.com,FROSE | 東京都杉並区 | ゼヒトモ,https://www.google.com/maps/place/FROSE/data=!4m2!3m1!1s0x0:0xb4787c86df39f177?sa=X&ved=1t:2428&ictx=111,,,済,,,,
 テスト,アークジャパン株式会社,東京都西東京市田無町,080-1209-0616,arcjapan.k@gmail.com,,,,,済,,,,

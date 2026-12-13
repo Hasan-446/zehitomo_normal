@@ -4,7 +4,7 @@ Row 2 of the sheet is the English field map:
 
     date, company_or_contractor_name, address, phone_number, mail_address,
     url_to_access_to_contractor, other_contractor_website_url,
-    type_of_industry, memo, , , combination, timestamp, profile
+    type_of_industry, memo, , , combination, timestamp, profile, postal_code
 """
 
 from __future__ import annotations
@@ -62,6 +62,7 @@ def append_contractors(
     combination_id: str,
     profile: str = "",
     finished_at: str = "",
+    postal_code: str = "",
     sheet_path: Path = MAIN_SHEET,
 ) -> int:
     """Append one row per contractor. Skip rows already on the sheet."""
@@ -96,6 +97,7 @@ def append_contractors(
                 combination_id,
                 finished_at,
                 profile,
+                (postal_code or "").strip(),
             ]
         )
 

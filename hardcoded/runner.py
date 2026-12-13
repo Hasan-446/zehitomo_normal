@@ -268,6 +268,7 @@ def run(
             combination_id=combo_id,
             profile=profile,
             finished_at=finished_at,
+            postal_code=postal,
             sheet_path=sheet,
         )
         mark_success(profile, path=status_path)
