@@ -4,11 +4,21 @@
 # (compose publishes it on the host's 127.0.0.1 only — use an SSH tunnel).
 set -euo pipefail
 
+if [[ "${X11_HOST:-0}" != "1" ]]; then
 echo "[entrypoint] starting Xvfb on :99 ..."
 Xvfb :99 -screen 0 1440x900x24 -ac +extension GLX +render -noreset \
   >/tmp/xvfb.log 2>&1 &
+xvfb_pid=$!
 export DISPLAY=:99
 sleep 1
+if ! kill -0 "$xvfb_pid" 2>/dev/null; then
+  echo "[entrypoint] Xvfb failed to start:" >&2
+  cat /tmp/xvfb.log >&2
+  exit 1
+fi
+else
+  echo "[entrypoint] using host X11 display ${DISPLAY:?DISPLAY is required}"
+fi
 
 if [[ "${VNC:-0}" == "1" ]]; then
   vnc_auth=(-nopw)

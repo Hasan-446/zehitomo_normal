@@ -1,0 +1,10 @@
+services:
+  scrape:
+    environment:
+      X11_HOST: "1"
+      DISPLAY: ${DISPLAY:?DISPLAY must be set}
+      XAUTHORITY: /tmp/host.xauth
+      VNC: "0"
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:ro
+      - ${X11_AUTH_FILE:?Run scripts/start_x11.sh}:/tmp/host.xauth:ro

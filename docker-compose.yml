@@ -16,7 +16,8 @@ services:
     image: zehitomo-scrape:latest
     platform: linux/amd64
     env_file:
-      - .env
+      - path: .env
+        required: false
     environment:
       PYTHONUNBUFFERED: "1"
       DISPLAY: ":99"
@@ -27,15 +28,17 @@ services:
       UI_PORT: "8765"
     ports:
       # Host loopback only — reach it from your laptop via: ssh -L 5900:localhost:5900 user@vps
-      - "127.0.0.1:5900:5900"
-      - "127.0.0.1:8765:8765"
+      - "127.0.0.1:${VNC_HOST_PORT:-5900}:5900"
+      - "127.0.0.1:${UI_HOST_PORT:-8765}:8765"
     working_dir: /app
     shm_size: "2gb"
+    init: true
     tty: true
     stdin_open: true
     volumes:
       - .:/app
-    # Stay up so you can exec in; entrypoint still starts Xvfb first
-    command: ["sleep", "infinity"]
-    # command: ["python", "-m", "hardcoded", "--help"]
+      - camoufox-cache:/root/.cache/camoucat
+
+volumes:
+  camoufox-cache:
 

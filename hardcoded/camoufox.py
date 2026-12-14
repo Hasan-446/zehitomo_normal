@@ -113,7 +113,12 @@ def ensure_camoufox_browser(*, auto_fetch: bool = True) -> Path:
     First launch used to call GitHub from inside Playwright and fail opaque on 403.
     """
     pkgman = _import_camoufox_pip_module("camoufox.pkgman")
-    CamoufoxNotInstalled = pkgman.CamoufoxNotInstalled
+    # camoufox 0.5.11 renamed its internal package manager exception to
+    # CamoucatNotInstalled while keeping the legacy import path working.
+    # Support both names so the project remains compatible with either API.
+    CamoufoxNotInstalled = getattr(pkgman, "CamoufoxNotInstalled", None)
+    if CamoufoxNotInstalled is None:
+        CamoufoxNotInstalled = pkgman.CamoucatNotInstalled
     camoufox_path = pkgman.camoufox_path
 
     _load_github_token_from_env_file()
@@ -206,7 +211,9 @@ def camoufox_persistent(
         # Turnstile / cross-origin challenge iframes (postal submit)
         "disable_coop": True,
         "i_know_what_im_doing": True,
-        "humanize": 1.2,
+        # Camoucat no longer accepts the legacy numeric humanize level.
+        # Boolean True enables its supported default humanization mode.
+        "humanize": True,
         "window": (1440, 900),
     }
     if proxy:

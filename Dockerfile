@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       fonts-ipafont-mincho \
       gnupg \
       locales \
+      procps \
       tzdata \
       libasound2 \
       libatk-bridge2.0-0 \
@@ -61,12 +62,17 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Camoufox's Python package and its browser are distributed separately.
+RUN python -m camoufox fetch || \
+    echo 'Camoufox download failed; it will be retried on first use.'
+
 # App code (overridden at runtime when compose mounts .:/app)
 COPY app ./app
 COPY hardcoded ./hardcoded
 COPY login_profile.py .
 COPY scripts ./scripts
 COPY combination_creation ./combination_creation
+COPY zehitomo_main.csv zehitomo_main.xlsx sections.json ./
 COPY docker/entrypoint.sh /entrypoint.sh
 
 RUN chmod +x /entrypoint.sh \
@@ -74,4 +80,4 @@ RUN chmod +x /entrypoint.sh \
 
 # /entrypoint.sh lives outside /app so host bind-mount .:/app does not hide it
 ENTRYPOINT ["/entrypoint.sh"]
-CMD ["python", "-m", "hardcoded", "--help"]
+CMD ["python", "combination_creation/ui_server.py"]
