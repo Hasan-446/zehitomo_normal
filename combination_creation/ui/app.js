@@ -14,6 +14,15 @@ const stats = document.getElementById("stats");
 const byProfile = document.getElementById("by-profile");
 const runsBody = document.getElementById("runs");
 const optionsRows = document.getElementById("options-rows");
+let scrapeRunning = false;
+let busy = false;
+
+function renderScrapeButton() {
+  if (busy) return;
+  scrapeBtn.textContent = scrapeRunning ? "Stop scraper" : "2. Run scraper";
+  scrapeBtn.classList.toggle("secondary", !scrapeRunning);
+  scrapeBtn.classList.toggle("stop", scrapeRunning);
+}
 
 fileInput.addEventListener("change", () => {
   const file = fileInput.files && fileInput.files[0];
@@ -25,9 +34,11 @@ function showError(message) {
   errorBox.textContent = message || "";
 }
 
-function setBusy(busy) {
-  createBtn.disabled = busy;
-  scrapeBtn.disabled = busy;
+function setBusy(value) {
+  busy = value;
+  createBtn.disabled = value;
+  scrapeBtn.disabled = value;
+  renderScrapeButton();
 }
 
 function rotateSummaryRows(rotate) {
@@ -257,6 +268,10 @@ async function pollStatus() {
     ]);
     if (statusResponse.ok) {
       const data = await statusResponse.json();
+      if (!busy) {
+        scrapeRunning = Boolean(data.running);
+        renderScrapeButton();
+      }
       renderNow(data);
       renderProfiles(data);
       renderOptionFiles(data);
@@ -307,26 +322,32 @@ form.addEventListener("submit", async (event) => {
 
 scrapeBtn.addEventListener("click", async () => {
   showError("");
+  const stopping = scrapeRunning;
   setBusy(true);
-  scrapeBtn.textContent = "Starting…";
+  scrapeBtn.textContent = stopping ? "Stopping…" : "Starting…";
   try {
-    const response = await fetch("/api/scrape", { method: "POST" });
+    const response = await fetch(stopping ? "/api/scrape/stop" : "/api/scrape", { method: "POST" });
     const data = await response.json();
     if (!response.ok) {
-      showError(data.error || "Could not start the scraper");
+      showError(data.error || (stopping ? "Could not stop the scraper" : "Could not start the scraper"));
       return;
     }
-    fillSummary([
+    scrapeRunning = !stopping;
+    if (stopping) {
+      fillSummary([["Scraper", "stopped"]]);
+      nowLine.textContent = "Not running";
+    } else {
+      fillSummary([
       ["Service", data.service],
       ["Options JSON", data.options],
       ["Scraper", "started"],
       ...rotateSummaryRows(data.rotate),
     ]);
     nowLine.textContent = "Starting…";
+    }
   } catch (err) {
-    showError(err && err.message ? err.message : "Could not start the scraper");
+    showError(err && err.message ? err.message : (stopping ? "Could not stop the scraper" : "Could not start the scraper"));
   } finally {
-    scrapeBtn.textContent = "2. Run scraper";
     setBusy(false);
   }
 });

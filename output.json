@@ -3,7 +3,7 @@
   "services": {
     "エアコンクリーニング": {
       "service_url": "https://www.zehitomo.com/home/cleaning/electronics-cleaning/air-conditioner-cleaner",
-      "last_profile": "tasnia2_camoufox",
+      "last_profile": "hasan_camoufox",
       "combinations_done": {
         "combination1": {
           "combination_id": "combination1",
@@ -233,6 +233,65 @@
               "phone_number": "",
               "email": "",
               "url_to_access_to_contractor": "https://www.zehitomo.com/profile/横山-祐樹-ZLi7rMGnu/pro",
+              "other_contractor_website_url": ""
+            }
+          ],
+          "llm_cost": {
+            "cost_usd": 0.0,
+            "cost_source": "hardcoded"
+          }
+        },
+        "combination5": {
+          "combination_id": "combination5",
+          "steps": [
+            {
+              "select": "戸建タイプ"
+            },
+            {
+              "select": "可能な限り早く"
+            },
+            {
+              "select": "家庭用"
+            },
+            {
+              "select": "駐車場あり（無料）"
+            },
+            {
+              "select": "2台"
+            },
+            {
+              "select": "いない"
+            },
+            {
+              "select": "001-0014"
+            }
+          ],
+          "postal_code": "001-0014",
+          "finished_at": "2026-12-14T05:58:32.861949+00:00",
+          "profile": "hasan_camoufox",
+          "extracted_contractors": [
+            {
+              "contractor_name": "颯クリーンサービス札幌さん",
+              "location": "北海道札幌市-南区川沿 九条",
+              "phone_number": "",
+              "email": "",
+              "url_to_access_to_contractor": "https://www.zehitomo.com/profile/山中-亮路-mGNn5dzwi/pro",
+              "other_contractor_website_url": ""
+            },
+            {
+              "contractor_name": "さくらパートナーズ株式会社さん",
+              "location": "北海道札幌市-豊平区美園 四条",
+              "phone_number": "",
+              "email": "",
+              "url_to_access_to_contractor": "https://www.zehitomo.com/profile/伊林-徹-kYBI3A1De/pro",
+              "other_contractor_website_url": ""
+            },
+            {
+              "contractor_name": "良彩塗装さん",
+              "location": "北海道札幌市-白石区川下",
+              "phone_number": "",
+              "email": "",
+              "url_to_access_to_contractor": "https://www.zehitomo.com/profile/良彩塗装-XGrExLQ0x/pro",
               "other_contractor_website_url": ""
             }
           ],

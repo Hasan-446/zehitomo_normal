@@ -556,6 +556,15 @@ def start_scrape() -> dict:
         }
 
 
+def stop_scrape_request() -> dict:
+    """Serialize stop with starts and combination updates."""
+    with _lock:
+        stop_scrape()
+        if _scrape_running():
+            raise RuntimeError("Could not stop the scraper. Please try again.")
+        return {"scrape_stopped": True}
+
+
 def _save_upload(filename: str, data: bytes) -> Path:
     safe = Path(filename).name
     safe = re.sub(r"[^A-Za-z0-9._\-\u3040-\u30ff\u4e00-\u9fff]+", "_", safe)
@@ -676,6 +685,11 @@ class Handler(BaseHTTPRequestHandler):
                 if length:
                     self.rfile.read(length)
                 payload = start_scrape()
+            elif path == "/api/scrape/stop":
+                length = int(self.headers.get("Content-Length", "0") or "0")
+                if length:
+                    self.rfile.read(length)
+                payload = stop_scrape_request()
             else:
                 self._json(404, {"error": "Not found"})
                 return

@@ -98,6 +98,12 @@ button.danger {
   font-size: 0.85rem;
 }
 
+button.stop {
+  background: #fff;
+  color: var(--danger);
+  border: 1.5px solid var(--danger);
+}
+
 button:disabled { opacity: 0.55; cursor: wait; }
 
 #result {
